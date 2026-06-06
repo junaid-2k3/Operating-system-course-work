@@ -1,0 +1,13 @@
+# Compiled binaries
+*.out
+*.o
+*.exe
+a.out
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Large media (don't re-add by accident)
+*.mp4
+*.png
