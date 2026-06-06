@@ -1,0 +1,62 @@
+Lab Task
+Task-01
+You are tasked with creating a program that allows a parent process and a child process to communicate
+using shared memory on a Linux server. The parent process should write a string message to the shared
+memory, and the child process should read the message from the shared memory and print it to the
+console. Your program should do the following:
+a. Create a shared memory segment using the system call `shmget()`.
+b. Attach the shared memory segment to the address space of the parent process using `shmat()`.
+c. Use `strcpy()` to write a string message to the shared memory segment.
+d. Create a child process using the system call `fork()`.
+e. Attach the shared memory segment to the address space of the child process using `shmat()`.
+f. Use `printf()` to read the message from the shared memory segment and print it to the console.
+g. Detach the shared memory segment from both the parent and child processes using `shmdt()`.
+h. Remove the shared memory segment using `shmctl()` once both processes have detached from
+it.
+Task-02
+Instant message services (IMS) are good ways to communicate with other persons in real time.
+Although configuring ports to allow packets can be a hassle. So you decided to make a similar
+system but on a local machine to test your functionality. Using Named Pipe (do not use unnamed
+| pipes) make a chat system that can send and receive messages between two processes
+Example
+Server.c (send the text “Hello” and waits for a response)
+Client.c (receives text “Hello” and sends “World” to the server file)
+Server.c (receives text “World” and prints it)
+Note: Do the above illustrated tasks in two separate files using Named Pipes (You can use any
+named pipe i.e.
+FIFO method, Message queue, shared memory)
+
+Task-03
+Write two programs that would implement the concept of shared memory, the requirements are
+as follow:
+1. The first program would create a shared memory and put a number in it.
+2. The second program would store the number (which would come as string) in an integer
+variable and then writes in the memory “ready”.
+3. The term “ready” is then picked up by the first program, it prints this value onto the
+screen and puts ‘*’ in the memory.
+4. The second program when read ‘*’ will put the table of the number which it stored in part
+b from 1 – 10. Such that
+a. Assume num is the variable it stored the number came from program 1.
+b. It will initiate an iterator say int i and assign 1 in it.
+c. Whenever it sees ‘*’ in the shared memory it will put the value calculated from the
+equation: i*n in the shared memory. Which then picked up by the first program
+and again it will read the value, print it on the screen and put ‘*’ again.
+d. This cycle continues till i > 10
+
+Task-04
+In mathematics, the Fibonacci numbers are the numbers in the following integer sequence,
+called the Fibonacci sequence, and characterized by the fact that every number after the first
+two is the sum of the two preceding ones:
+0 ,1 ,1 ,2 ,3 ,5 ,8 ,13 ,21 ,34 ,55 ,89 ,144,….
+Write three programs two writers (say A, B) and one reader (say C). Initially A and B will
+have a shared memory (A = 0 and B = 1) and C would attach these shared memories
+and would generate Fibonacci series. Given below is a general algorithm
+• C: Read memory of A
+• C: Read memory of B
+• C: Add A+B
+• C: Assign memory of B to memory of A
+• C: Assign value of A+B to memory of B
+• The above iteration is done n times (where n can be any value from one –
+hundred)
+
+

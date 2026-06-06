@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="300">
+  <rect width="1100" height="300" fill="#0f111a"/>
+  <text x="20" y="45" fill="#d7dae0" font-family="monospace" font-size="24">$ gcc task3_shell_pipe_simulation.c -o task3</text>
+  <text x="20" y="85" fill="#d7dae0" font-family="monospace" font-size="24">$ ./task3</text>
+  <text x="20" y="130" fill="#8bd5ff" font-family="monospace" font-size="24">11</text>
+</svg>

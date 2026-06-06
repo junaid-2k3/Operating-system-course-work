@@ -1,0 +1,562 @@
+National University of Computer and
+Emerging Sciences
+Department of Computer Science
+
+Operating Systems — Lab Manual 08
+Inter-Process Communication (IPC): Message Queues & Shared Memory
+
+Overview
+Processes in an operating system run independently in their own memory spaces. Sometimes,
+these processes need to talk to each other — share data, coordinate work, or pass results. This is
+called Inter-Process Communication (IPC).
+This lab covers two popular IPC mechanisms available in Linux:
+
+1. Message Queue
+
+2. Shared Memory
+
+Processes send and receive messages through
+a shared queue managed by the OS. Like a
+mailbox.
+
+Processes share a region of memory directly.
+Like a shared whiteboard both can read/write.
+
+Part 1: Message Queue
+1.1 What is a Message Queue?
+A message queue is a linked list of messages stored in the kernel (the core of the OS). Think of it
+like a real-world mailbox: one person (the sender) drops a letter in the mailbox, and another person
+(the receiver) picks it up whenever they want — they do not need to be there at the same time.
+
+💡 Real-World Analogy
+
+Imagine you leave a note on your friend’s desk. You don’t need your friend to be sitting there
+when you write it. Your friend can read the note later. That is exactly how a message queue
+works between two processes.
+
+OS Lab 08 | IPC: Message Queues & Shared Memory | Page 1 of 12
+
+1.2 Key Characteristics
+•
+•
+•
+•
+•
+•
+
+Asynchronous — the sender and receiver do NOT need to run at the same time.
+Each message has a type (a number), so the receiver can filter which messages to read.
+Processes must share a common key to access the same queue.
+The queue is managed by the OS kernel, not the processes themselves.
+The queue has a head (front) and a tail (back). Messages are added at the tail and read
+from the head.
+A full queue cannot accept new messages; an empty queue cannot be read.
+
+1.3 Common Use Cases
+1. Keyboard input handling — keystrokes queued for a process to consume.
+2. Displaying output on screen from background processes.
+3. Sensor data — e.g., voltage readings passed from a hardware driver to an application.
+
+1.4 Key System Calls (Functions)
+You need to know four system calls to work with message queues:
+Function
+
+What it does
+
+ftok()
+
+Generates a unique key from a filename and a character. Both
+processes use the same key to find the same queue.
+
+msgget()
+
+Creates a new message queue OR opens an existing one using the
+key.
+
+msgsnd()
+
+Sends (puts) a message into the queue.
+
+msgrcv()
+
+Receives (reads) a message from the queue. Blocks (waits) if the
+queue is empty.
+
+msgctl()
+
+Controls the queue — most importantly used to DELETE the queue
+when done.
+
+1.5 How It Works — Step by Step
+Here is the logical flow you should follow when building a message queue program:
+Sender (message_send.c)
+
+Receiver (message_receiver.c)
+
+1. Generate a key using ftok()
+2. Create the queue using msgget()
+3. Read input from the user
+4. Send message using msgsnd()
+5. Delete the queue using msgctl()
+
+1. Generate the SAME key using ftok()
+2. Open the existing queue using msgget()
+3. Wait in a loop for messages
+4. Print each received message
+
+OS Lab 08 | IPC: Message Queues & Shared Memory | Page 2 of 12
+
+Important: If the receiver starts before the sender, it will simply wait (block) until a message arrives.
+This is automatic synchronization — you get it for free with message queues.
+
+1.6 The Message Structure
+Every message must be stored in a struct that has at least two fields:
+struct msgbuf {
+long mtype;
+char msgtxt[200];
+};
+
+// Message type (must be > 0). Used to filter messages.
+// The actual message content (payload).
+
+The mtype field is a number you set yourself (e.g., 1). When receiving, you tell msgrcv() which type
+to wait for. This allows multiple types of messages to share the same queue.
+
+1.7 Complete Code: Sender
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/ipc.h>
+// for ftok()
+#include <sys/types.h>
+#include <sys/msg.h>
+// for msgget(), msgsnd(), msgctl()
+struct msgbuf {
+long mtype;
+char msgtxt[200];
+};
+int main(void) {
+struct msgbuf msg;
+int msgid;
+key_t key;
+// Step 1: Generate a unique key from a file name and a character
+if ((key = ftok("message_send.c", 'b')) == -1) {
+perror("key");
+exit(1);
+}
+// Step 2: Create the message queue
+if ((msgid = msgget(key, 0644 | IPC_CREAT)) == -1) {
+perror("msgget");
+exit(1);
+}
+printf("Message ID: %d\n", msgid);
+
+OS Lab 08 | IPC: Message Queues & Shared Memory | Page 3 of 12
+
+printf("Enter a text: ");
+msg.mtype = 1;
+// Set message type to 1
+// Step 3 & 4: Read user input and send to queue
+while (fgets(msg.msgtxt, 25, stdin)) {
+if (msgsnd(msgid, &msg, sizeof(msg), 0) == -1) {
+perror("msgsnd");
+exit(1);
+}
+}
+// Step 5: Delete the queue when done
+if (msgctl(msgid, IPC_RMID, NULL) == -1) {
+perror("msgctl");
+exit(1);
+}
+return 0;
+}
+
+1.8 Complete Code: Receiver
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/ipc.h>
+#include <sys/types.h>
+#include <sys/msg.h>
+struct msgbuf {
+long mtype;
+char msgtxt[200];
+};
+int main(void) {
+struct msgbuf msg;
+int msgid;
+key_t key;
+// Step 1: Generate the SAME key (same file, same character)
+if ((key = ftok("message_send.c", 'b')) == -1) {
+perror("key");
+exit(1);
+}
+// Step 2: Open the EXISTING queue (no IPC_CREAT here)
+if ((msgid = msgget(key, 0644)) == -1) {
+perror("msgid");
+exit(1);
+}
+
+OS Lab 08 | IPC: Message Queues & Shared Memory | Page 4 of 12
+
+// Step 3 & 4: Wait forever and print received messages
+for (;;) {
+if (msgrcv(msgid, &msg, sizeof(msg), 1, 0) == -1) {
+perror("msgrcv");
+exit(1);
+}
+printf("Received: %s\n", msg.msgtxt);
+}
+return 0;
+}
+
+1.9 How to Compile and Run
+
+⚠️ Important
+
+You need TWO terminal windows open at the same time — one for the sender and one for
+the receiver.
+1
+
+Compile the sender:
+
+gcc message_send.c -o send
+
+2
+
+Compile the receiver:
+
+3
+
+Terminal 1 — Run sender:
+
+4
+
+Terminal 2 — Run receiver:
+
+gcc message_receiver.c -o rec
+./send
+./rec
+
+1.10 Expected Output
+--- Terminal 1 (Sender) --Message ID: 0
+Enter a text: hello This is a test
+this is the second message
+message three
+--- Terminal 2 (Receiver) --Received: hello This is a test
+Received: this is the second message
+Received: message three
+
+1.11 Key Points to Remember
+•
+•
+•
+
+Both programs MUST use the same key. If the keys differ, they will connect to different
+queues.
+The receiver blocks automatically if the queue is empty — you get synchronization for free.
+Always delete the queue using msgctl(IPC_RMID) when done, or it stays in the kernel even
+after your program exits.
+
+OS Lab 08 | IPC: Message Queues & Shared Memory | Page 5 of 12
+
+•
+•
+
+The message type (mtype) must be greater than 0.
+You can verify existing queues using the command: ipcs -q
+
+OS Lab 08 | IPC: Message Queues & Shared Memory | Page 6 of 12
+
+Part 2: Shared Memory
+2.1 What is Shared Memory?
+Normally, every process has its own private memory. Process A cannot see what is in Process B’s
+memory. Shared memory breaks this rule deliberately — it creates a region of memory that multiple
+processes can all read and write.
+
+💡 Real-World Analogy
+
+Think of a shared whiteboard in a classroom. Multiple students (processes) can walk up to
+the whiteboard and write something, or read what someone else wrote. They all see the
+same board. That is shared memory.
+Shared memory is the fastest IPC method because processes access memory directly — no
+copying, no kernel calls once it is set up. But because multiple processes can write at the same
+time, you must be careful about race conditions (two processes writing at exactly the same time and
+corrupting data).
+
+2.2 Key Characteristics
+•
+•
+•
+•
+•
+•
+
+Fastest IPC mechanism — data is accessed directly from memory.
+Can be shared between completely unrelated processes (they just need to use the same
+key).
+The default page size is 4 KB.
+A process must attach to the shared memory before it can use it.
+A process must detach from the shared memory when it is done.
+The server (creator) is responsible for deleting the segment when it is no longer needed.
+
+2.3 The Three Steps
+Working with shared memory always follows three steps:
+Step 1
+
+Initialization (shmget)
+Create or get a shared memory segment using shmget(). This gives you an ID (shmid)
+for the segment.
+
+Step 2
+
+Attach (shmat)
+Attach the shared segment to your process’s address space using shmat(). Now you
+have a pointer you can read/write like normal memory.
+
+Step 3
+
+Detach & Delete (shmdt / shmctl)
+When done, detach using shmdt() and (server only) delete the segment using
+shmctl(IPC_RMID).
+
+OS Lab 08 | IPC: Message Queues & Shared Memory | Page 7 of 12
+
+2.4 Key System Calls (Functions)
+Function
+
+What it does
+
+shmget()
+
+Creates a new shared memory segment OR opens an existing one.
+Returns the shmid.
+
+shmat()
+
+Attaches the shared memory to the process. Returns a pointer you can
+use directly.
+
+shmdt()
+
+Detaches the shared memory from the process when you are done
+using it.
+
+shmctl()
+
+Controls the segment. Use with IPC_RMID to delete it.
+
+2.5 Server vs Client Flow
+Server (shm_server.c)
+
+Client (shm_client.c)
+
+1. shmget() — Create the segment with
+IPC_CREAT
+2. shmat() — Attach to get a pointer
+3. Write data into shared memory
+4. shmdt() — Detach
+5. shmctl(IPC_RMID) — Delete segment
+
+1. shmget() — Open EXISTING segment (same
+key)
+2. shmat() — Attach to get a pointer
+3. Read data from shared memory
+4. shmdt() — Detach and exit
+
+2.6 Complete Code: Server
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/shm.h>
+#include <string.h>
+
+// for shmget(), shmat(), shmdt(), shmctl()
+
+int main() {
+void *shared_memory;
+char buff[100];
+int shmid;
+// Step 1: Create a shared memory segment
+// Key = 1122, Size = 1024 bytes, Permissions = 0666, Create if not exists
+shmid = shmget((key_t)1122, 1024, 0666 | IPC_CREAT);
+printf("Shared Memory ID: %d\n", shmid);
+// Step 2: Attach shared memory to this process
+shared_memory = shmat(shmid, NULL, 0);
+printf("Attached at address: %p\n", shared_memory);
+
+OS Lab 08 | IPC: Message Queues & Shared Memory | Page 8 of 12
+
+// Step 3: Write data into shared memory
+printf("Enter some data: ");
+read(0, buff, 100);
+// Read input from keyboard
+strcpy(shared_memory, buff); // Copy input into shared memory
+printf("You wrote: %s\n", (char *)shared_memory);
+return 0;
+// Note: In a real program, call shmdt() and shmctl(IPC_RMID) to clean up
+}
+
+2.7 Complete Code: Client
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/shm.h>
+#include <string.h>
+int main() {
+void *shared_memory;
+int shmid;
+// Step 1: Open the EXISTING shared memory segment (same key 1122)
+// Notice: No IPC_CREAT here — the server already created it
+shmid = shmget((key_t)1122, 1024, 0666);
+printf("Shared Memory ID: %d\n", shmid);
+// Step 2: Attach shared memory to this process
+shared_memory = shmat(shmid, NULL, 0);
+printf("Attached at address: %p\n", shared_memory);
+// Step 3: Read data from shared memory
+printf("Data in shared memory: %s\n", (char *)shared_memory);
+return 0;
+}
+
+2.8 How to Compile and Run
+# Compile both files
+gcc shm_server.c -o ser
+gcc shm_client.c -o cli
+# Run server first (it writes the data)
+
+OS Lab 08 | IPC: Message Queues & Shared Memory | Page 9 of 12
+
+./ser
+# Then run client (it reads the data)
+./cli
+
+2.9 Expected Output
+--- Server Output --Shared Memory ID: 0
+Attached at address: 0x7f08f3cff000
+Enter some data: This is Example of shm
+You wrote: This is Example of shm
+--- Client Output --Shared Memory ID: 0
+Attached at address: 0x72b063a59000
+Data in shared memory: This is Example of shm
+
+Notice the addresses are different for server and client. Each process has its own address space,
+but they both point to the same physical memory page. This is the magic of shared memory.
+
+2.10 Key Points to Remember
+•
+•
+•
+•
+•
+•
+
+Both programs must use the SAME numeric key (e.g., 1122) to access the same segment.
+The server creates the segment (IPC_CREAT), the client just opens it (no IPC_CREAT).
+Always run the server before the client, otherwise the client will fail (segment does not exist
+yet).
+The server should delete the segment using shmctl(IPC_RMID) when done.
+You can check existing shared memory segments with: ipcs -m
+Race conditions: if two processes write at the same time, data can get corrupted. In
+advanced programs you protect shared memory with semaphores (covered in a later lab).
+
+OS Lab 08 | IPC: Message Queues & Shared Memory | Page 10 of 12
+
+Part 3: Comparison — Message Queue vs Shared
+Memory
+Both mechanisms let processes communicate, but they have different strengths. Here is a side-byside comparison:
+Feature
+
+Message Queue
+
+Shared Memory
+
+Speed
+
+Moderate — messages copied
+through kernel
+
+Fast — direct memory access, no
+copying
+
+Synchronization
+
+Built-in — receiver waits
+automatically
+
+Manual — you must handle race
+conditions yourself
+
+Data Structure
+
+Fixed-size messages with type
+labels
+
+Raw memory — any structure you
+define
+
+Order
+
+FIFO — first in, first out
+
+No ordering — read/write anytime
+
+Best For
+
+Passing structured messages
+between processes
+
+Sharing large amounts of data
+quickly
+
+Cleanup
+
+msgctl(IPC_RMID)
+
+shmdt() then shmctl(IPC_RMID)
+
+Part 4: Quick Reference Card
+Useful Shell Commands
+ipcs -q
+# List all message queues
+ipcs -m
+# List all shared memory segments
+ipcrm -q <msgid> # Manually delete a message queue
+ipcrm -m <shmid> # Manually delete a shared memory segment
+
+Common Errors and Fixes
+Error / Problem
+
+Likely Cause and Fix
+
+Permission denied
+
+You may need sudo, or the queue/memory already exists with
+different permissions. Use ipcrm to delete and retry.
+
+msgid / shmid = -1
+
+The key generation failed, or the segment was not created yet.
+Make sure the file passed to ftok() exists.
+
+Client gets no data
+(shared memory)
+
+Server did not run first. Always run the server before the client.
+
+Receiver gets old data
+
+Old shared memory segment was not cleaned up. Run ipcrm -m
+
+OS Lab 08 | IPC: Message Queues & Shared Memory | Page 11 of 12
+
+<id> and restart the server.
+Program hangs (message
+queue)
+
+Receiver is waiting for a message. Start the sender in another
+terminal.
+
+End of Lab 05 — Good luck!
+
+OS Lab 08 | IPC: Message Queues & Shared Memory | Page 12 of 12
+
+

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="560">
+  <rect width="1700" height="560" fill="#0f111a"/>
+  <text x="20" y="35" fill="#f4d35e" font-family="monospace" font-size="22">Terminal A (reader1)</text>
+  <text x="580" y="35" fill="#f4d35e" font-family="monospace" font-size="22">Terminal B (reader2)</text>
+  <text x="1140" y="35" fill="#f4d35e" font-family="monospace" font-size="22">Terminal C (writer)</text>
+  <line x1="560" y1="0" x2="560" y2="560" stroke="#30364a" stroke-width="2"/>
+  <line x1="1120" y1="0" x2="1120" y2="560" stroke="#30364a" stroke-width="2"/>
+
+  <text x="20" y="80" fill="#d7dae0" font-family="monospace" font-size="20">$ gcc task5_reader1.c -o reader1</text>
+  <text x="20" y="110" fill="#d7dae0" font-family="monospace" font-size="20">$ ./reader1</text>
+  <text x="20" y="150" fill="#8bd5ff" font-family="monospace" font-size="20">Reader1 got: Message 1</text>
+  <text x="20" y="180" fill="#8bd5ff" font-family="monospace" font-size="20">Reader1 got: Message 3</text>
+  <text x="20" y="210" fill="#8bd5ff" font-family="monospace" font-size="20">Reader1 got: Message 5</text>
+
+  <text x="580" y="80" fill="#d7dae0" font-family="monospace" font-size="20">$ gcc task5_reader2.c -o reader2</text>
+  <text x="580" y="110" fill="#d7dae0" font-family="monospace" font-size="20">$ ./reader2</text>
+  <text x="580" y="150" fill="#8bd5ff" font-family="monospace" font-size="20">Reader2 got: Message 2</text>
+  <text x="580" y="180" fill="#8bd5ff" font-family="monospace" font-size="20">Reader2 got: Message 4</text>
+  <text x="580" y="210" fill="#8bd5ff" font-family="monospace" font-size="20">Reader2 got: quit</text>
+
+  <text x="1140" y="80" fill="#d7dae0" font-family="monospace" font-size="20">$ gcc task5_writer.c -o writer</text>
+  <text x="1140" y="110" fill="#d7dae0" font-family="monospace" font-size="20">$ ./writer</text>
+</svg>

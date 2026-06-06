@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440">
+  <rect width="1200" height="440" fill="#0f111a"/>
+  <text x="20" y="45" fill="#d7dae0" font-family="monospace" font-size="24">$ gcc task2_two_pipe_calculator.c -o task2</text>
+  <text x="20" y="85" fill="#d7dae0" font-family="monospace" font-size="24">$ ./task2</text>
+  <text x="20" y="130" fill="#8bd5ff" font-family="monospace" font-size="24">Enter first integer: 5</text>
+  <text x="20" y="170" fill="#8bd5ff" font-family="monospace" font-size="24">Enter operator (+,-,*,/): +</text>
+  <text x="20" y="210" fill="#8bd5ff" font-family="monospace" font-size="24">Enter second integer: 3</text>
+  <text x="20" y="250" fill="#8bd5ff" font-family="monospace" font-size="24">Result: 5 + 3 = 8</text>
+</svg>

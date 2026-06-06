@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="520">
+  <rect width="1500" height="520" fill="#0f111a"/>
+  <text x="20" y="35" fill="#f4d35e" font-family="monospace" font-size="22">Terminal A (receiver)</text>
+  <text x="760" y="35" fill="#f4d35e" font-family="monospace" font-size="22">Terminal B (sender)</text>
+  <line x1="740" y1="0" x2="740" y2="520" stroke="#30364a" stroke-width="2"/>
+
+  <text x="20" y="80" fill="#d7dae0" font-family="monospace" font-size="22">$ gcc task4_receiver.c -o receiver</text>
+  <text x="20" y="115" fill="#d7dae0" font-family="monospace" font-size="22">$ ./receiver</text>
+  <text x="20" y="165" fill="#8bd5ff" font-family="monospace" font-size="22">[Fri Apr 17 13:40:10 2026</text>
+  <text x="20" y="195" fill="#8bd5ff" font-family="monospace" font-size="22">] hello</text>
+  <text x="20" y="235" fill="#8bd5ff" font-family="monospace" font-size="22">[Fri Apr 17 13:40:13 2026</text>
+  <text x="20" y="265" fill="#8bd5ff" font-family="monospace" font-size="22">] how are you?</text>
+  <text x="20" y="305" fill="#8bd5ff" font-family="monospace" font-size="22">[Fri Apr 17 13:40:16 2026</text>
+  <text x="20" y="335" fill="#8bd5ff" font-family="monospace" font-size="22">] quit</text>
+
+  <text x="760" y="80" fill="#d7dae0" font-family="monospace" font-size="22">$ gcc task4_sender.c -o sender</text>
+  <text x="760" y="115" fill="#d7dae0" font-family="monospace" font-size="22">$ ./sender</text>
+  <text x="760" y="165" fill="#8bd5ff" font-family="monospace" font-size="22">hello</text>
+  <text x="760" y="200" fill="#8bd5ff" font-family="monospace" font-size="22">how are you?</text>
+  <text x="760" y="235" fill="#8bd5ff" font-family="monospace" font-size="22">quit</text>
+</svg>

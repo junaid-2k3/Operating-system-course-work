@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="380">
+  <rect width="1100" height="380" fill="#0f111a"/>
+  <text x="20" y="45" fill="#d7dae0" font-family="monospace" font-size="24">$ gcc task1_unnamed_pipe_basic.c -o task1</text>
+  <text x="20" y="85" fill="#d7dae0" font-family="monospace" font-size="24">$ ./task1</text>
+  <text x="20" y="130" fill="#8bd5ff" font-family="monospace" font-size="24">[Parent PID 21540] Writing message...</text>
+  <text x="20" y="170" fill="#8bd5ff" font-family="monospace" font-size="24">[Child PID 21541] Reading message...</text>
+  <text x="20" y="210" fill="#8bd5ff" font-family="monospace" font-size="24">[Child] Received: Hello, Junaid!</text>
+</svg>

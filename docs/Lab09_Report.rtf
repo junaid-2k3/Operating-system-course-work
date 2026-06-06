@@ -1,0 +1,64 @@
+{\rtf1\ansi\deff0
+{\fonttbl{\f0 Calibri;}}
+\fs24
+\b CL2006 - Operating Systems Lab 09 Report\b0\par
+\par
+Student Task Completion: Pthreads Lab Activities (Task 1 to Task 4)\par
+\par
+\b Task 1 - Hello from a Thread\b0\par
+Question: What happens to the thread output if you remove the pthread_join() call?\par
+Answer: If pthread_join() is removed, main may finish first and the process can terminate before the worker thread prints. So the thread output can be missing or inconsistent across runs.\par
+\par
+Output:\par
+TASK 1 OUTPUT\par
+Hello from thread! Process ID = 113262, Thread ID = 140372575516352\par
+\par
+\b Task 2 - Create Multiple Threads\b0\par
+Question: Is the printing order always 1, 2, 3, 4, 5? Why or why not?\par
+Answer: No. The order is not guaranteed because threads run concurrently and the scheduler decides which thread runs at each moment.\par
+\par
+Output:\par
+TASK 2 OUTPUT\par
+Thread number = 1, Process ID = 113264, Thread ID = 140656966104768\par
+Thread number = 2, Process ID = 113264, Thread ID = 140656957712064\par
+Thread number = 4, Process ID = 113264, Thread ID = 140656823498432\par
+Thread number = 3, Process ID = 113264, Thread ID = 140656949319360\par
+Thread number = 5, Process ID = 113264, Thread ID = 140656940926656\par
+\par
+\b Task 3 - Joinable vs Detached\b0\par
+Question: When would you choose DETACHED over JOINABLE in a real application?\par
+Answer: Use DETACHED for fire-and-forget work where no return value is needed and no thread synchronization via join is required. Use JOINABLE when main must wait for completion or collect results.\par
+\par
+Output:\par
+TASK 3 OUTPUT\par
+pthread_create JOINABLE returned: 0\par
+pthread_attr_init returned: 0\par
+pthread_attr_setdetachstate returned: 0\par
+pthread_create DETACHED returned: 0\par
+pthread_attr_destroy returned: 0\par
+JOINABLE thread is running. Thread ID = 140046915073728\par
+pthread_join on JOINABLE thread returned: 0 (0 means success)\par
+pthread_join on DETACHED thread returned: 22 (non-zero means failure, expected)\par
+\par
+\b Task 4 - Race Condition and Mutex Fix\b0\par
+Question: Explain in your own words why the value was wrong without the mutex.\par
+Answer: Without mutex, multiple threads can read and write counter at the same time. Two threads may read the same old value and both write back after incrementing, so some increments are lost. With mutex, only one thread updates counter at a time, so no increments are lost.\par
+\par
+Output:\par
+TASK 4 OUTPUT\par
+WITHOUT MUTEX (5 runs):\par
+Run 1 final counter = 23508\par
+Run 2 final counter = 30000\par
+Run 3 final counter = 27523\par
+Run 4 final counter = 30000\par
+Run 5 final counter = 30000\par
+\par
+WITH MUTEX (5 runs):\par
+Run 1 final counter = 30000\par
+Run 2 final counter = 30000\par
+Run 3 final counter = 30000\par
+Run 4 final counter = 30000\par
+Run 5 final counter = 30000\par
+\par
+Note: In some no-mutex runs, 30000 can still appear by chance depending on scheduling, but race conditions make the result unreliable.\par
+}
